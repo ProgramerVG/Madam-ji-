@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Madam ji ke liye</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400&family=Great+Vibes&display=swap" rel="stylesheet">
+
+    <style>
+        /* === CSS VARIABLES === */
+        :root {
+            --bg-dark: #050008;
+            --bg-mid: #1a0b1c;
+            --bg-light: #3d1c38;
+            --accent-pink: #f48fb1;
+            --accent-gold: #e6c27a;
+            --text-main: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.7);
+            
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Inter', sans-serif;
+            --font-script: 'Great Vibes', cursive;
+        }
+
+        /* === GLOBAL RESET & BASE === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-mid) 50%, var(--bg-light) 100%);
+            color: var(--text-main);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            position: relative;
+        }
+
+        /* Background animated blobs */
+        .bg-blobs {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -2;
+            overflow: hidden;
+        }
+        .blob {
+            position: absolute;
+            filter: blur(100px);
+            opacity: 0.4;
+            border-radius: 50%;
+            animation: float 20s infinite alternate ease-in-out;
+        }
+        .blob-1 { width: 40vw; height: 40vw; background: #4a154b; top: -10%; left: -10%; }
+        .blob-2 { width: 30vw; height: 30vw; background: #6b214a; bottom: -10%; right: -10%; animation-delay: -5s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(50px, 50px) scale(1.1); }
+        }
+
+        /* Particle Canvas */
+        #particles {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* UI Controls */
+        .controls {
+            position: fixed;
+            top: 20px; right: 20px;
+            z-index: 100;
+        }
+        .music-btn {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        .music-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+        /* Typography */
+        h1, h2, h3 { font-family: var(--font-serif); font-weight: 400; text-align: center; }
+        .script-text { font-family: var(--font-script); color: var(--accent-pink); font-size: 2.5rem; }
+        
+        /* === SCROLL ANIMATIONS === */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 1s ease-out, transform 1s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .delay-1 { transition-delay: 0.3s; }
+        .delay-2 { transition-delay: 0.6s; }
+
+        /* === PAGES SETUP === */
+        .page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 5%;
+            position: relative;
+        }
+
+        /* --- PAGE 1: INTRO --- */
+        #page1 h1 {
+            font-size: clamp(3rem, 6vw, 5rem);
+            margin-bottom: 1rem;
+            letter-spacing: 2px;
+        }
+        #page1 p {
+            font-size: clamp(1.2rem, 2vw, 1.5rem);
+            color: var(--text-muted);
+            font-weight: 300;
+            margin-bottom: 3rem;
+            text-align: center;
+        }
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            animation: bounce 2s infinite;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .scroll-indicator::after {
+            content: '';
+            width: 1px; height: 30px;
+            background: linear-gradient(to bottom, var(--text-muted), transparent);
+        }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
+
+        /* --- PAGE 2: MEMORIES (GLASSMORPHISM BENTO) --- */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            width: 100%;
+            max-width: 1000px;
+            margin-top: 3rem;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: transform 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            border-color: rgba(244, 143, 177, 0.3);
+        }
+        .memory-img {
+            width: 100%;
+            height: 200px;
+            border-radius: 12px;
+            object-fit: cover;
+            margin-bottom: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .glass-card p { color: var(--text-muted); font-size: 1rem; margin-top: 0.5rem; }
+
+        /* --- PAGE 3: POEM (TYPEWRITER) --- */
+        #page3 {
+            text-align: center;
+        }
+        .poem-container {
+            max-width: 600px;
+            font-family: var(--font-serif);
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.9);
+            min-height: 300px;
+        }
+        .typewriter-cursor {
+            display: inline-block;
+            width: 3px;
+            height: 1em;
+            background-color: var(--accent-pink);
+            vertical-align: middle;
+            animation: blink 0.8s infinite;
+        }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        /* --- PAGE 4: CONFESSION --- */
+        #page4 h2 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            margin-bottom: 3rem;
+            text-shadow: 0 0 20px rgba(244, 143, 177, 0.3);
+        }
+        .button-group {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            opacity: 0; /* Starts hidden, revealed via JS */
+            transition: opacity 1.5s ease-in;
+        }
+        .proposal-btn {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            font-family: var(--font-sans);
+            font-size: 1.2rem;
+            padding: 15px 40px;
+            border-radius: 50px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .proposal-btn:hover {
+            transform: scale(1.05);
+            background: linear-gradient(135deg, rgba(244, 143, 177, 0.2), rgba(255,255,255,0.1));
+            border-color: var(--accent-pink);
+            box-shadow: 0 0 20px rgba(244, 143, 177, 0.4);
+        }
+
+        /* Confetti Elements */
+        .heart-confetti {
+            position: fixed;
+            pointer-events: none;
+            color: var(--accent-pink);
+            font-size: 24px;
+            animation: fall linear forwards;
+            z-index: 1000;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        @media (max-width: 768px) {
+            .button-group { flex-direction: column; gap: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+    <canvas id="particles"></canvas>
+
+    <audio id="bg-music" loop>
+          <source src="1s.mp3" type="audio/mpeg">
+        </audio>
+    <div class="controls">
+        <button class="music-btn" id="music-toggle">🎵 Play Music</button>
+    </div>
+
+    <section id="page1" class="page">
+        <h1 class="reveal">From the moment I messaged you...</h1>
+        <p class="reveal delay-1">My sad feeling changed to the best feeling I ever had.</p>
+        <div class="script-text reveal delay-2">A beautiful beginning</div>
+        
+        <div class="scroll-indicator reveal delay-2">
+            Scroll softly
+        </div>
+    </section>
+
+    <section id="page2" class="page">
+        <h2 class="reveal">Pieces of You</h2>
+        <div class="bento-grid">
+            <div class="glass-card reveal">
+                <img src="1.jpg" alt="Memory" class="memory-img">
+                <div class="script-text" style="font-size: 1.8rem;">The perfect fit body</div>
+                <p>Your pretty looks</p>
+            </div>
+            <div class="glass-card reveal delay-1">
+                <img src="2.jpeg" alt="Memory" class="memory-img">
+                <div class="script-text" style="font-size: 1.8rem;">Your shining eyes</div>
+                <p>Your beutiful eyes which Hypnotize me</p>
+            </div>
+            <div class="glass-card reveal delay-2">
+                <img src="3.jpg" alt="Memory" class="memory-img">
+                <div class="script-text" style="font-size: 1.8rem;">My cute Artist</div>
+                <p>Your skill which amaze me</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="page3" class="page">
+        <div class="poem-container" id="poem-container">
+            <span id="poem-text"></span><span class="typewriter-cursor"></span>
+        </div>
+    </section>
+
+    <section id="page4" class="page">
+        <div class="script-text reveal" style="font-size: 3rem; margin-bottom: 1rem;">So I have one question...</div>
+        <h2 class="reveal delay-1">Will you be my girlfriend?</h2>
+        
+        <div class="button-group" id="btn-group">
+            <button class="proposal-btn" onclick="celebrate()">YES ❤️</button>
+            <button class="proposal-btn" onclick="celebrate()">No ❤️</button>
+        </div>
+    </section>
+
+    <script>
+        // --- 1. Background Music Toggle ---
+        const musicBtn = document.getElementById('music-toggle');
+        const bgMusic = document.getElementById('bg-music');
+        let isPlaying = false;
+
+        musicBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                bgMusic.pause();
+                musicBtn.innerText = '🎵 Play Music';
+            } else {
+                // Ensure there is a valid src before attempting to play in a real scenario
+                bgMusic.play().catch(() => console.log("Add a valid audio source to the <audio> tag."));
+                musicBtn.innerText = '⏸ Pause Music';
+            }
+            isPlaying = !isPlaying;
+        });
+
+        // --- 2. Scroll Animations (Intersection Observer) ---
+        const observerOptions = { root: null, rootMargin: '0px', threshold: 0.2 };
+        
+        const scrollObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => scrollObserver.observe(el));
+
+        // --- 3. Typewriter Effect Logic ---
+        const poemLines = [
+            "Raat ki khamoshi mein baatein teri,",
+            "Aapki badi aur sundar aankhein sab kehti hain,",
+            "Suron mein ghuli hai awaaz teri,",
+            "Har pal aankhon mein rehti surat teri.",
+            "Aapka har shabd mera pasandida ganna hai,",
+            "Is rishte ko bas yuhi nibhana hai."
+        ];
+        
+        const poemContainer = document.getElementById('poem-text');
+        let poemTriggered = false;
+
+        function typeWriter(lines, i = 0, charIndex = 0) {
+            if (i < lines.length) {
+                if (charIndex < lines[i].length) {
+                    poemContainer.innerHTML += lines[i].charAt(charIndex);
+                    setTimeout(() => typeWriter(lines, i, charIndex + 1), 50); // Typing speed
+                } else {
+                    poemContainer.innerHTML += "<br><br>"; // Line break between stanzas
+                    setTimeout(() => typeWriter(lines, i + 1, 0), 600); // Pause between lines
+                }
+            } else {
+                // Reveal the buttons on page 4 after poem finishes, or just let scroll handle it
+                document.getElementById('btn-group').style.opacity = '1';
+            }
+        }
+
+        // Trigger typewriter only when Page 3 is in view
+        const poemObserver = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting && !poemTriggered) {
+                poemTriggered = true;
+                setTimeout(() => typeWriter(poemLines), 500);
+            }
+        }, { threshold: 0.5 });
+        
+        poemObserver.observe(document.getElementById('page3'));
+
+        // --- 4. Suble Canvas Particles (Floating Hearts/Orbs) ---
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        let particlesArray = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + Math.random() * 100;
+                this.size = Math.random() * 2 + 1;
+                this.speedY = Math.random() * 0.5 + 0.2;
+                this.opacity = Math.random() * 0.5 + 0.1;
+            }
+            update() {
+                this.y -= this.speedY;
+                if (this.y < -10) {
+                    this.y = canvas.height + 10;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+            draw() {
+                ctx.fillStyle = `rgba(244, 143, 177, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            for (let i = 0; i < 50; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+        
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+            }
+            requestAnimationFrame(animateParticles);
+        }
+        initParticles();
+        animateParticles();
+
+        // --- 5. Celebration Effect on Button Click ---
+        function celebrate() {
+            // Change buttons
+            const btnGroup = document.getElementById('btn-group');
+            btnGroup.innerHTML = '<h2 style="color: var(--accent-pink); font-family: var(--font-script); font-size: 3rem;">I love you! ❤️</h2>';
+            
+            // Create falling hearts
+            for (let i = 0; i < 50; i++) {
+                setTimeout(createHeart, i * 50);
+            }
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-confetti');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.top = '-50px';
+            heart.style.animationDuration = Math.random() * 2 + 3 + 's';
+            heart.style.opacity = Math.random() + 0.5;
+            
+            document.body.appendChild(heart);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
